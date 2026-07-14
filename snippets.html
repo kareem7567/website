@@ -74,6 +74,32 @@
           <div class="voice-search-status" id="voiceSearchStatus"></div>
         </div>
 
+        <!-- Toolbar: sort, favorites, random, download -->
+        <div class="snippets-toolbar">
+          <button class="toolbar-btn" id="favoritesToggle" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span data-en="Favorites" data-ar="المفضلة">Favorites</span>
+            <span class="toolbar-count" id="favoritesCount"></span>
+          </button>
+
+          <button class="toolbar-btn" id="randomSnippetBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+            <span data-en="Surprise Me" data-ar="فاجئني">Surprise Me</span>
+          </button>
+
+          <select class="toolbar-select" id="sortSelect" aria-label="Sort snippets">
+            <option value="default" data-en="Sort: Default" data-ar="ترتيب: افتراضي">Sort: Default</option>
+            <option value="az" data-en="Sort: A → Z" data-ar="ترتيب: أ - ي">Sort: A → Z</option>
+            <option value="za" data-en="Sort: Z → A" data-ar="ترتيب: ي - أ">Sort: Z → A</option>
+            <option value="category" data-en="Sort: Category" data-ar="ترتيب: التصنيف">Sort: Category</option>
+          </select>
+
+          <button class="toolbar-btn" id="downloadVisibleBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+            <span data-en="Download" data-ar="تحميل">Download</span>
+          </button>
+        </div>
+
         <div class="snippets-stats">
           <span><strong id="snippetCount">100+</strong> <span data-en="Snippets" data-ar="كود برمجي">Snippets</span></span>
           <span><strong>8</strong> <span data-en="Categories" data-ar="تصنيف">Categories</span></span>
@@ -115,15 +141,15 @@
   <section class="snippets-filter">
     <div class="section-inner">
       <div class="filter-tabs" id="filterTabs">
-        <button class="filter-tab active" data-filter="all" data-en="All" data-ar="الكل">All</button>
-        <button class="filter-tab" data-filter="javascript" data-en="JavaScript" data-ar="جافا سكريبت">JavaScript</button>
-        <button class="filter-tab" data-filter="react" data-en="React" data-ar="رياكت">React</button>
-        <button class="filter-tab" data-filter="css" data-en="CSS" data-ar="سي إس إس">CSS</button>
-        <button class="filter-tab" data-filter="api" data-en="API" data-ar="API">API</button>
-        <button class="filter-tab" data-filter="utility" data-en="Utility" data-ar="أدوات">Utility</button>
-        <button class="filter-tab" data-filter="python" data-en="Python" data-ar="بايثون">Python</button>
-        <button class="filter-tab" data-filter="typescript" data-en="TypeScript" data-ar="تايب سكريبت">TypeScript</button>
-        <button class="filter-tab" data-filter="node" data-en="Node.js" data-ar="Node.js">Node.js</button>
+        <button class="filter-tab active" data-filter="all"><span data-en="All" data-ar="الكل">All</span><span class="tab-count" data-count-for="all"></span></button>
+        <button class="filter-tab" data-filter="javascript"><span data-en="JavaScript" data-ar="جافا سكريبت">JavaScript</span><span class="tab-count" data-count-for="javascript"></span></button>
+        <button class="filter-tab" data-filter="react"><span data-en="React" data-ar="رياكت">React</span><span class="tab-count" data-count-for="react"></span></button>
+        <button class="filter-tab" data-filter="css"><span data-en="CSS" data-ar="سي إس إس">CSS</span><span class="tab-count" data-count-for="css"></span></button>
+        <button class="filter-tab" data-filter="api"><span data-en="API" data-ar="API">API</span><span class="tab-count" data-count-for="api"></span></button>
+        <button class="filter-tab" data-filter="utility"><span data-en="Utility" data-ar="أدوات">Utility</span><span class="tab-count" data-count-for="utility"></span></button>
+        <button class="filter-tab" data-filter="python"><span data-en="Python" data-ar="بايثون">Python</span><span class="tab-count" data-count-for="python"></span></button>
+        <button class="filter-tab" data-filter="typescript"><span data-en="TypeScript" data-ar="تايب سكريبت">TypeScript</span><span class="tab-count" data-count-for="typescript"></span></button>
+        <button class="filter-tab" data-filter="node"><span data-en="Node.js" data-ar="Node.js">Node.js</span><span class="tab-count" data-count-for="node"></span></button>
       </div>
     </div>
   </section>
@@ -133,6 +159,10 @@
     <div class="section-inner">
       <div class="snippets-grid" id="snippetsGrid">
         <!-- سيتم إنشاء الأكواد بواسطة JavaScript -->
+      </div>
+      <div class="snippets-grid-footer">
+        <p class="snippets-showing" id="snippetsShowing"></p>
+        <button class="load-more-btn" id="loadMoreBtn" data-en="Load More Snippets" data-ar="عرض المزيد">Load More Snippets</button>
       </div>
     </div>
   </section>
@@ -151,6 +181,7 @@
 <div class="copy-toast" id="copyToast"></div>
 
 <script src="js/script.js"></script>
+<script src="js/snippets-data.js"></script>
 <script src="js/snippets.js"></script>
 </body>
 </html>

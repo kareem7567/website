@@ -1,402 +1,468 @@
-(function() {
+(function () {
   'use strict';
 
   // ============================================================
-  // SNIPPETS DATABASE
+  // DATA
   // ============================================================
-  var SNIPPETS = [];
+  var SNIPPETS = window.SNIPPETS_DATA || [];
+  var PAGE_SIZE = 24;
+  var FAVORITES_KEY = 'kh-snippet-favorites';
 
-  // ========== JAVASCRIPT ==========
-  SNIPPETS.push({
-    id: 'debounce',
-    category: 'javascript',
-    title: 'Debounce Function',
-    code: 'function debounce(fn, delay) {\n  var timer;\n  return function() {\n    var args = arguments;\n    clearTimeout(timer);\n    timer = setTimeout(function() {\n      fn.apply(null, args);\n    }, delay || 300);\n  };\n}'
-  });
-
-  SNIPPETS.push({
-    id: 'throttle',
-    category: 'javascript',
-    title: 'Throttle Function',
-    code: 'function throttle(fn, limit) {\n  var waiting = false;\n  return function() {\n    var args = arguments;\n    if (!waiting) {\n      fn.apply(null, args);\n      waiting = true;\n      setTimeout(function() {\n        waiting = false;\n      }, limit || 300);\n    }\n  };\n}'
-  });
-
-  SNIPPETS.push({
-    id: 'deepclone',
-    category: 'javascript',
-    title: 'Deep Clone',
-    code: 'function deepClone(obj) {\n  if (!obj || typeof obj !== "object") return obj;\n  if (Array.isArray(obj)) {\n    var arr = [];\n    for (var i = 0; i < obj.length; i++) {\n      arr[i] = deepClone(obj[i]);\n    }\n    return arr;\n  }\n  var copy = {};\n  for (var key in obj) {\n    if (obj.hasOwnProperty(key)) {\n      copy[key] = deepClone(obj[key]);\n    }\n  }\n  return copy;\n}'
-  });
-
-  SNIPPETS.push({
-    id: 'sleep',
-    category: 'javascript',
-    title: 'Sleep Function',
-    code: 'function sleep(ms) {\n  return new Promise(function(resolve) {\n    setTimeout(resolve, ms);\n  });\n}'
-  });
-
-  SNIPPETS.push({
-    id: 'unique',
-    category: 'javascript',
-    title: 'Array Unique',
-    code: 'function unique(arr) {\n  var result = [];\n  for (var i = 0; i < arr.length; i++) {\n    if (result.indexOf(arr[i]) === -1) {\n      result.push(arr[i]);\n    }\n  }\n  return result;\n}'
-  });
-
-  SNIPPETS.push({
-    id: 'capitalize',
-    category: 'javascript',
-    title: 'Capitalize',
-    code: 'function capitalize(str) {\n  if (!str) return "";\n  return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();\n}'
-  });
-
-  SNIPPETS.push({
-    id: 'slugify',
-    category: 'javascript',
-    title: 'Slugify',
-    code: 'function slugify(str) {\n  return str.toLowerCase().trim().replace(/[^\\w\\s-]/g, "").replace(/\\s+/g, "-");\n}'
-  });
-
-  SNIPPETS.push({
-    id: 'random',
-    category: 'javascript',
-    title: 'Random Number',
-    code: 'function random(min, max) {\n  return Math.floor(Math.random() * (max - min + 1)) + min;\n}'
-  });
-
-  SNIPPETS.push({
-    id: 'randomid',
-    category: 'javascript',
-    title: 'Random ID',
-    code: 'function randomId(len) {\n  len = len || 8;\n  var chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";\n  var result = "";\n  for (var i = 0; i < len; i++) {\n    result += chars.charAt(Math.floor(Math.random() * chars.length));\n  }\n  return result;\n}'
-  });
-
-  SNIPPETS.push({
-    id: 'isempty',
-    category: 'javascript',
-    title: 'Is Empty',
-    code: 'function isEmpty(val) {\n  if (!val) return true;\n  if (Array.isArray(val)) return val.length === 0;\n  if (typeof val === "object") return Object.keys(val).length === 0;\n  return false;\n}'
-  });
-
-  // ========== CSS ==========
-  SNIPPETS.push({
-    id: 'glass',
-    category: 'css',
-    title: 'Glassmorphism',
-    code: '.glass {\n  background: rgba(255,255,255,0.1);\n  backdrop-filter: blur(10px);\n  -webkit-backdrop-filter: blur(10px);\n  border: 1px solid rgba(255,255,255,0.2);\n  border-radius: 12px;\n  padding: 24px;\n}\n\n[data-theme="dark"] .glass {\n  background: rgba(0,0,0,0.2);\n}'
-  });
-
-  SNIPPETS.push({
-    id: 'grid',
-    category: 'css',
-    title: 'CSS Grid',
-    code: '.grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));\n  gap: 24px;\n  padding: 20px;\n}\n\n.grid-item {\n  background: var(--bg-surface);\n  border: 1px solid var(--border);\n  border-radius: 8px;\n  padding: 20px;\n}\n\n@media (max-width: 768px) {\n  .grid {\n    grid-template-columns: 1fr;\n  }\n}'
-  });
-
-  SNIPPETS.push({
-    id: 'flex',
-    category: 'css',
-    title: 'Flex Utilities',
-    code: '.flex-center {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  min-height: 100vh;\n}\n\n.flex-between {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n}\n\n.flex-column {\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n}'
-  });
-
-  SNIPPETS.push({
-    id: 'animation',
-    category: 'css',
-    title: 'Fade Animation',
-    code: '@keyframes fadeIn {\n  from { opacity: 0; transform: translateY(20px); }\n  to { opacity: 1; transform: translateY(0); }\n}\n\n.fade-in {\n  animation: fadeIn 0.6s ease forwards;\n}\n\n@keyframes pulse {\n  0%, 100% { transform: scale(1); }\n  50% { transform: scale(1.05); }\n}\n\n.pulse {\n  animation: pulse 2s ease-in-out infinite;\n}'
-  });
-
-  SNIPPETS.push({
-    id: 'darkmode',
-    category: 'css',
-    title: 'Dark Mode',
-    code: ':root {\n  --bg: #FFFFFF;\n  --text: #000000;\n}\n\n[data-theme="dark"] {\n  --bg: #0B0E14;\n  --text: #E8ECF1;\n}\n\nbody {\n  background: var(--bg);\n  color: var(--text);\n  transition: 0.3s ease;\n}'
-  });
-
-  // ========== REACT ==========
-  SNIPPETS.push({
-    id: 'uselocal',
-    category: 'react',
-    title: 'useLocalStorage',
-    code: 'import { useState, useEffect } from "react";\n\nfunction useLocalStorage(key, initial) {\n  var [value, setValue] = useState(function() {\n    try {\n      var item = localStorage.getItem(key);\n      return item ? JSON.parse(item) : initial;\n    } catch (e) {\n      return initial;\n    }\n  });\n\n  useEffect(function() {\n    try {\n      localStorage.setItem(key, JSON.stringify(value));\n    } catch (e) {}\n  }, [key, value]);\n\n  return [value, setValue];\n}'
-  });
-
-  SNIPPETS.push({
-    id: 'usefetch',
-    category: 'react',
-    title: 'useFetch',
-    code: 'import { useState, useEffect } from "react";\n\nfunction useFetch(url) {\n  var [data, setData] = useState(null);\n  var [loading, setLoading] = useState(true);\n  var [error, setError] = useState(null);\n\n  useEffect(function() {\n    async function fetchData() {\n      try {\n        var res = await fetch(url);\n        var json = await res.json();\n        setData(json);\n      } catch (e) {\n        setError(e.message);\n      } finally {\n        setLoading(false);\n      }\n    }\n    fetchData();\n  }, [url]);\n\n  return { data: data, loading: loading, error: error };\n}'
-  });
-
-  SNIPPETS.push({
-    id: 'usedebounce',
-    category: 'react',
-    title: 'useDebounce',
-    code: 'import { useState, useEffect } from "react";\n\nfunction useDebounce(value, delay) {\n  delay = delay || 300;\n  var [debounced, setDebounced] = useState(value);\n\n  useEffect(function() {\n    var timer = setTimeout(function() {\n      setDebounced(value);\n    }, delay);\n    return function() {\n      clearTimeout(timer);\n    };\n  }, [value, delay]);\n\n  return debounced;\n}'
-  });
-
-  // ========== API ==========
-  SNIPPETS.push({
-    id: 'fetchapi',
-    category: 'api',
-    title: 'Fetch API',
-    code: 'async function fetchData(url, options) {\n  options = options || {};\n  try {\n    var res = await fetch(url, {\n      headers: {\n        "Content-Type": "application/json",\n        ...options.headers\n      },\n      ...options\n    });\n    if (!res.ok) throw new Error("HTTP " + res.status);\n    return await res.json();\n  } catch (e) {\n    console.error(e);\n    return null;\n  }\n}\n\nasync function get(url) { return fetchData(url); }\n\nasync function post(url, data) {\n  return fetchData(url, { method: "POST", body: JSON.stringify(data) });\n}'
-  });
-
-  // ========== UTILITY ==========
-  SNIPPETS.push({
-    id: 'storage',
-    category: 'utility',
-    title: 'Local Storage',
-    code: 'var storage = {\n  set: function(key, value) {\n    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}\n  },\n  get: function(key) {\n    try { var item = localStorage.getItem(key); return item ? JSON.parse(item) : null; } catch (e) { return null; }\n  },\n  remove: function(key) { localStorage.removeItem(key); },\n  clear: function() { localStorage.clear(); }\n};'
-  });
-
-  SNIPPETS.push({
-    id: 'email',
-    category: 'utility',
-    title: 'Email Validation',
-    code: 'function validateEmail(email) {\n  var regex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\n  return regex.test(email);\n}'
-  });
-
-  SNIPPETS.push({
-    id: 'formatdate',
-    category: 'utility',
-    title: 'Format Date',
-    code: 'function formatDate(date) {\n  var d = new Date(date);\n  var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];\n  return months[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear();\n}'
-  });
-
-  // ========== PYTHON ==========
-  SNIPPETS.push({
-    id: 'pyapi',
-    category: 'python',
-    title: 'Python API Client',
-    code: 'import requests\n\nclass APIClient:\n    def __init__(self, base_url):\n        self.base_url = base_url\n        self.session = requests.Session()\n    \n    def get(self, endpoint):\n        url = self.base_url + "/" + endpoint.lstrip("/")\n        response = self.session.get(url)\n        return response.json()\n    \n    def post(self, endpoint, data=None):\n        url = self.base_url + "/" + endpoint.lstrip("/")\n        response = self.session.post(url, json=data)\n        return response.json()'
-  });
-
-  // ========== TYPESCRIPT ==========
-  SNIPPETS.push({
-    id: 'tstypes',
-    category: 'typescript',
-    title: 'Utility Types',
-    code: 'type PartialUser = Partial<{ id: number; name: string; email: string }>;\ntype RequiredUser = Required<{ id?: number; name?: string; email?: string }>;\ntype ReadonlyUser = Readonly<{ id: number; name: string }>;\ntype UserName = Pick<{ id: number; name: string; email: string }, "name" | "email">;\ntype UserWithoutId = Omit<{ id: number; name: string; email: string }, "id">;'
-  });
-
-  // ========== NODE.JS ==========
-  SNIPPETS.push({
-    id: 'nodeserver',
-    category: 'node',
-    title: 'Express Server',
-    code: 'const express = require("express");\nconst app = express();\napp.use(express.json());\napp.get("/", (req, res) => {\n  res.json({ message: "API is running" });\n});\napp.listen(3000, () => {\n  console.log("Server running on port 3000");\n});'
-  });
-
-  SNIPPETS.push({
-    id: 'nodeauth',
-    category: 'node',
-    title: 'JWT Auth',
-    code: 'const jwt = require("jsonwebtoken");\nconst bcrypt = require("bcryptjs");\n\nfunction verifyToken(req, res, next) {\n  var token = req.headers.authorization;\n  if (!token) return res.status(401).json({ error: "No token" });\n  token = token.split(" ")[1];\n  try {\n    var decoded = jwt.verify(token, "secret");\n    req.user = decoded;\n    next();\n  } catch (e) {\n    return res.status(401).json({ error: "Invalid token" });\n  }\n}'
-  });
+  var state = {
+    filter: 'all',
+    query: '',
+    sort: 'default',
+    favoritesOnly: false,
+    visibleCount: PAGE_SIZE
+  };
 
   // ============================================================
-  // RENDER - المهم: عرض الأكواد في الصفحة
+  // DOM REFS
   // ============================================================
   var grid = document.getElementById('snippetsGrid');
   var countEl = document.getElementById('snippetCount');
-
-  function renderSnippets(snippets) {
-    if (!grid) {
-      console.log('Grid not found!');
-      return;
-    }
-
-    grid.innerHTML = '';
-
-    if (!snippets || snippets.length === 0) {
-      grid.innerHTML = '<p style="text-align:center;padding:40px;color:var(--text-muted);">No snippets found</p>';
-      return;
-    }
-
-    for (var i = 0; i < snippets.length; i++) {
-      var s = snippets[i];
-      var card = document.createElement('div');
-      card.className = 'snippet-card';
-      card.setAttribute('data-category', s.category);
-
-      var codeHtml = s.code
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-
-      card.innerHTML =
-        '<div class="snippet-header">' +
-          '<div class="snippet-meta">' +
-            '<span class="snippet-category">' + s.category + '</span>' +
-            '<span class="snippet-title">' + s.title + '</span>' +
-          '</div>' +
-          '<button class="snippet-copy" data-id="' + s.id + '">' +
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">' +
-              '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>' +
-              '<path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>' +
-            '</svg>' +
-            '<span class="copy-text">Copy</span>' +
-          '</button>' +
-        '</div>' +
-        '<div class="snippet-body">' +
-          '<pre><code id="code-' + s.id + '">' + codeHtml + '</code></pre>' +
-        '</div>';
-
-      grid.appendChild(card);
-    }
-
-    if (countEl) countEl.textContent = snippets.length;
-    console.log('✅ Rendered ' + snippets.length + ' snippets');
-  }
-
-  // ============================================================
-  // تشغيل الصفحة
-  // ============================================================
-  console.log('🚀 Loading snippets...');
-  renderSnippets(SNIPPETS);
-
-  // ============================================================
-  // FILTER - فلترة حسب التصنيف
-  // ============================================================
-  var tabs = document.querySelectorAll('.filter-tab');
-
-  for (var t = 0; t < tabs.length; t++) {
-    (function(tab) {
-      tab.addEventListener('click', function() {
-        for (var x = 0; x < tabs.length; x++) {
-          tabs[x].classList.remove('active');
-        }
-        tab.classList.add('active');
-
-        var filter = tab.getAttribute('data-filter');
-
-        if (filter === 'all') {
-          renderSnippets(SNIPPETS);
-        } else {
-          var filtered = [];
-          for (var i = 0; i < SNIPPETS.length; i++) {
-            if (SNIPPETS[i].category === filter) {
-              filtered.push(SNIPPETS[i]);
-            }
-          }
-          renderSnippets(filtered);
-        }
-      });
-    })(tabs[t]);
-  }
-
-  // ============================================================
-  // SEARCH - بحث
-  // ============================================================
+  var showingEl = document.getElementById('snippetsShowing');
+  var loadMoreBtn = document.getElementById('loadMoreBtn');
   var searchInput = document.getElementById('voiceSearchInput');
-
-  if (searchInput) {
-    searchInput.addEventListener('input', function(e) {
-      var query = e.target.value.toLowerCase().trim();
-
-      if (query === '') {
-        renderSnippets(SNIPPETS);
-        return;
-      }
-
-      var filtered = [];
-      for (var i = 0; i < SNIPPETS.length; i++) {
-        var s = SNIPPETS[i];
-        var text = (s.title + ' ' + s.category).toLowerCase();
-        if (text.indexOf(query) !== -1) {
-          filtered.push(s);
-        }
-      }
-      renderSnippets(filtered);
-    });
-  }
-
-  // ============================================================
-  // COPY - نسخ الكود
-  // ============================================================
-  if (grid) {
-    grid.addEventListener('click', function(e) {
-      var btn = e.target.closest('.snippet-copy');
-      if (!btn) return;
-
-      var id = btn.getAttribute('data-id');
-      var codeEl = document.getElementById('code-' + id);
-      if (!codeEl) return;
-
-      var text = codeEl.textContent;
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function() {
-          btn.classList.add('copied');
-          var textSpan = btn.querySelector('.copy-text');
-          if (textSpan) textSpan.textContent = 'Copied!';
-          setTimeout(function() {
-            btn.classList.remove('copied');
-            if (textSpan) textSpan.textContent = 'Copy';
-          }, 2000);
-        });
-      } else {
-        var ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        btn.classList.add('copied');
-        var textSpan = btn.querySelector('.copy-text');
-        if (textSpan) textSpan.textContent = 'Copied!';
-        setTimeout(function() {
-          btn.classList.remove('copied');
-          if (textSpan) textSpan.textContent = 'Copy';
-        }, 2000);
-      }
-    });
-  }
-
-  // ============================================================
-  // VOICE SEARCH - بحث صوتي
-  // ============================================================
+  var tabs = document.querySelectorAll('.filter-tab');
+  var favoritesToggle = document.getElementById('favoritesToggle');
+  var favoritesCountEl = document.getElementById('favoritesCount');
+  var randomBtn = document.getElementById('randomSnippetBtn');
+  var sortSelect = document.getElementById('sortSelect');
+  var downloadBtn = document.getElementById('downloadVisibleBtn');
+  var toastEl = document.getElementById('copyToast');
   var voiceBtn = document.getElementById('voiceSearchBtn');
   var voiceStatus = document.getElementById('voiceSearchStatus');
 
-  if (voiceBtn && 'webkitSpeechRecognition' in window) {
-    var SpeechRecognition = window.webkitSpeechRecognition || window.SpeechRecognition;
-    var recognition = new SpeechRecognition();
-    recognition.lang = 'en-US';
-    recognition.interimResults = true;
+  function currentLang() {
+    return document.documentElement.getAttribute('lang') === 'ar' ? 'ar' : 'en';
+  }
 
-    voiceBtn.addEventListener('click', function() {
+  var STR = {
+    en: {
+      copy: 'Copy', copied: 'Copied!', noResults: 'No snippets found. Try another search or filter.',
+      showing: function (shown, total) { return 'Showing ' + shown + ' of ' + total + ' snippets'; },
+      linkCopied: 'Link copied to clipboard', favAdded: 'Added to favorites', favRemoved: 'Removed from favorites',
+      downloaded: 'File downloaded', listening: '🎤 Listening...', searched: function (tr) { return '✅ Searched: "' + tr + '"'; },
+      voiceError: '❌ Error, try again', noFavorites: 'No favorites yet — tap the star on any snippet to save it.'
+    },
+    ar: {
+      copy: 'نسخ', copied: 'تم النسخ!', noResults: 'لا توجد أكواد. جرّب بحثًا أو فلترة مختلفة.',
+      showing: function (shown, total) { return 'عرض ' + shown + ' من ' + total + ' كود'; },
+      linkCopied: 'تم نسخ الرابط', favAdded: 'أُضيف إلى المفضلة', favRemoved: 'أُزيل من المفضلة',
+      downloaded: 'تم تحميل الملف', listening: '🎤 جارٍ الاستماع...', searched: function (tr) { return '✅ تم البحث عن: "' + tr + '"'; },
+      voiceError: '❌ خطأ، حاول مرة أخرى', noFavorites: 'لا توجد مفضلات بعد — اضغط على النجمة بجانب أي كود لحفظه.'
+    }
+  };
+
+  function t(key) { return STR[currentLang()][key]; }
+
+  // ============================================================
+  // FAVORITES (localStorage)
+  // ============================================================
+  function getFavorites() {
+    try {
+      return JSON.parse(localStorage.getItem(FAVORITES_KEY)) || [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function setFavorites(list) {
+    try { localStorage.setItem(FAVORITES_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+
+  function isFavorite(id) {
+    return getFavorites().indexOf(id) !== -1;
+  }
+
+  function toggleFavorite(id) {
+    var favs = getFavorites();
+    var idx = favs.indexOf(id);
+    var added;
+    if (idx === -1) {
+      favs.push(id);
+      added = true;
+    } else {
+      favs.splice(idx, 1);
+      added = false;
+    }
+    setFavorites(favs);
+    updateFavoritesCount();
+    return added;
+  }
+
+  function updateFavoritesCount() {
+    var count = getFavorites().length;
+    if (favoritesCountEl) favoritesCountEl.textContent = count > 0 ? '(' + count + ')' : '';
+  }
+
+  // ============================================================
+  // TOAST
+  // ============================================================
+  var toastTimer;
+  function showToast(message, type) {
+    if (!toastEl) return;
+    clearTimeout(toastTimer);
+    toastEl.textContent = message;
+    toastEl.className = 'copy-toast show ' + (type || 'success');
+    toastTimer = setTimeout(function () {
+      toastEl.className = 'copy-toast';
+    }, 2400);
+  }
+
+  // ============================================================
+  // ESCAPE HELPERS
+  // ============================================================
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  // ============================================================
+  // FILTER + SORT
+  // ============================================================
+  function getFullList() {
+    var list = SNIPPETS;
+
+    if (state.favoritesOnly) {
+      var favs = getFavorites();
+      list = list.filter(function (s) { return favs.indexOf(s.id) !== -1; });
+    }
+
+    if (state.filter !== 'all') {
+      list = list.filter(function (s) { return s.category === state.filter; });
+    }
+
+    if (state.query) {
+      var q = state.query.toLowerCase();
+      list = list.filter(function (s) {
+        var haystack = (s.title + ' ' + s.category + ' ' + s.id + ' ' + s.code).toLowerCase();
+        return haystack.indexOf(q) !== -1;
+      });
+    }
+
+    var sorted = list.slice();
+    if (state.sort === 'az') {
+      sorted.sort(function (a, b) { return a.title.localeCompare(b.title); });
+    } else if (state.sort === 'za') {
+      sorted.sort(function (a, b) { return b.title.localeCompare(a.title); });
+    } else if (state.sort === 'category') {
+      sorted.sort(function (a, b) {
+        return a.category === b.category
+          ? a.title.localeCompare(b.title)
+          : a.category.localeCompare(b.category);
+      });
+    }
+
+    return sorted;
+  }
+
+  // ============================================================
+  // RENDER
+  // ============================================================
+  function buildCard(s) {
+    var codeHtml = escapeHtml(s.code);
+    var fav = isFavorite(s.id);
+    var copyLabel = t('copy');
+
+    return (
+      '<div class="snippet-card" data-category="' + s.category + '" data-id="' + s.id + '">' +
+        '<div class="snippet-header">' +
+          '<div class="snippet-meta">' +
+            '<span class="snippet-category">' + s.category + '</span>' +
+            '<span class="snippet-title">' + escapeHtml(s.title) + '</span>' +
+          '</div>' +
+          '<div class="snippet-actions">' +
+            '<button class="snippet-favorite' + (fav ? ' active' : '') + '" data-id="' + s.id + '" aria-label="Toggle favorite" aria-pressed="' + fav + '">' +
+              '<svg viewBox="0 0 24 24" width="16" height="16"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' +
+            '</button>' +
+            '<button class="snippet-expand" data-id="' + s.id + '" aria-label="Expand snippet">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="6 9 12 15 18 9"/></svg>' +
+            '</button>' +
+            '<button class="snippet-copy" data-id="' + s.id + '">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">' +
+                '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>' +
+                '<path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>' +
+              '</svg>' +
+              '<span class="copy-text">' + copyLabel + '</span>' +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="snippet-body">' +
+          '<pre><code id="code-' + s.id + '">' + codeHtml + '</code></pre>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function render() {
+    if (!grid) return;
+
+    var full = getFullList();
+    var visible = full.slice(0, state.visibleCount);
+
+    if (visible.length === 0) {
+      grid.innerHTML = '<p class="snippets-empty">' + t('noResults') + '</p>';
+    } else {
+      grid.innerHTML = visible.map(buildCard).join('');
+    }
+
+    if (countEl) countEl.textContent = SNIPPETS.length + '+';
+
+    if (showingEl) {
+      showingEl.textContent = full.length ? t('showing')(visible.length, full.length) : '';
+    }
+
+    if (loadMoreBtn) {
+      loadMoreBtn.style.display = visible.length < full.length ? 'inline-flex' : 'none';
+    }
+  }
+
+  function resetPaging() {
+    state.visibleCount = PAGE_SIZE;
+  }
+
+  function updateTabCounts() {
+    var counts = { all: SNIPPETS.length };
+    SNIPPETS.forEach(function (s) {
+      counts[s.category] = (counts[s.category] || 0) + 1;
+    });
+    document.querySelectorAll('.tab-count').forEach(function (el) {
+      var key = el.getAttribute('data-count-for');
+      el.textContent = counts[key] ? counts[key] : '';
+    });
+  }
+
+  // ============================================================
+  // INIT
+  // ============================================================
+  console.log('🚀 Loading ' + SNIPPETS.length + ' snippets...');
+  updateTabCounts();
+  updateFavoritesCount();
+  render();
+
+  // ============================================================
+  // FILTER TABS
+  // ============================================================
+  for (var i = 0; i < tabs.length; i++) {
+    (function (tab) {
+      tab.addEventListener('click', function () {
+        for (var x = 0; x < tabs.length; x++) tabs[x].classList.remove('active');
+        tab.classList.add('active');
+        state.filter = tab.getAttribute('data-filter');
+        resetPaging();
+        render();
+      });
+    })(tabs[i]);
+  }
+
+  // ============================================================
+  // SEARCH (debounced)
+  // ============================================================
+  var searchTimer;
+  if (searchInput) {
+    searchInput.addEventListener('input', function (e) {
+      var value = e.target.value;
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(function () {
+        state.query = value.trim();
+        resetPaging();
+        render();
+      }, 200);
+    });
+  }
+
+  // ============================================================
+  // SORT
+  // ============================================================
+  if (sortSelect) {
+    sortSelect.addEventListener('change', function () {
+      state.sort = sortSelect.value;
+      resetPaging();
+      render();
+    });
+  }
+
+  // ============================================================
+  // FAVORITES TOGGLE
+  // ============================================================
+  if (favoritesToggle) {
+    favoritesToggle.addEventListener('click', function () {
+      state.favoritesOnly = !state.favoritesOnly;
+      favoritesToggle.classList.toggle('active', state.favoritesOnly);
+      favoritesToggle.setAttribute('aria-pressed', String(state.favoritesOnly));
+      resetPaging();
+      render();
+      if (state.favoritesOnly && getFavorites().length === 0) {
+        showToast(t('noFavorites'), 'success');
+      }
+    });
+  }
+
+  // ============================================================
+  // LOAD MORE
+  // ============================================================
+  if (loadMoreBtn) {
+    loadMoreBtn.addEventListener('click', function () {
+      state.visibleCount += PAGE_SIZE;
+      render();
+    });
+  }
+
+  // ============================================================
+  // RANDOM SNIPPET ("Surprise Me")
+  // ============================================================
+  if (randomBtn) {
+    randomBtn.addEventListener('click', function () {
+      if (!SNIPPETS.length) return;
+      var pick = SNIPPETS[Math.floor(Math.random() * SNIPPETS.length)];
+
+      state.filter = 'all';
+      state.favoritesOnly = false;
+      state.query = pick.id;
+      state.sort = 'default';
+      resetPaging();
+
+      for (var x = 0; x < tabs.length; x++) {
+        tabs[x].classList.toggle('active', tabs[x].getAttribute('data-filter') === 'all');
+      }
+      if (favoritesToggle) {
+        favoritesToggle.classList.remove('active');
+        favoritesToggle.setAttribute('aria-pressed', 'false');
+      }
+      if (searchInput) searchInput.value = pick.title;
+      if (sortSelect) sortSelect.value = 'default';
+
+      render();
+
+      var card = grid.querySelector('[data-id="' + pick.id + '"]');
+      if (card) {
+        card.classList.add('highlight-pulse');
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(function () { card.classList.remove('highlight-pulse'); }, 1600);
+      }
+    });
+  }
+
+  // ============================================================
+  // DOWNLOAD VISIBLE SNIPPETS AS FILE
+  // ============================================================
+  if (downloadBtn) {
+    downloadBtn.addEventListener('click', function () {
+      var list = getFullList();
+      if (!list.length) return;
+
+      var separator = '\n// ' + new Array(57).join('-') + '\n\n';
+      var content = list.map(function (s) {
+        return '// ' + s.title + ' [' + s.category + ']\n\n' + s.code + '\n';
+      }).join(separator);
+
+      var blob = new Blob([content], { type: 'text/plain' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'kareem-hany-snippets.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+
+      showToast(t('downloaded'), 'success');
+    });
+  }
+
+  // ============================================================
+  // CARD CLICK DELEGATION (copy / favorite / expand)
+  // ============================================================
+  if (grid) {
+    grid.addEventListener('click', function (e) {
+      var copyBtn = e.target.closest('.snippet-copy');
+      var favBtn = e.target.closest('.snippet-favorite');
+      var expandBtn = e.target.closest('.snippet-expand');
+
+      if (copyBtn) {
+        var id = copyBtn.getAttribute('data-id');
+        var codeEl = document.getElementById('code-' + id);
+        if (!codeEl) return;
+        var text = codeEl.textContent;
+
+        var markCopied = function () {
+          copyBtn.classList.add('copied');
+          var textSpan = copyBtn.querySelector('.copy-text');
+          if (textSpan) textSpan.textContent = t('copied');
+          setTimeout(function () {
+            copyBtn.classList.remove('copied');
+            if (textSpan) textSpan.textContent = t('copy');
+          }, 2000);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(markCopied);
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          markCopied();
+        }
+        return;
+      }
+
+      if (favBtn) {
+        var favId = favBtn.getAttribute('data-id');
+        var added = toggleFavorite(favId);
+        favBtn.classList.toggle('active', added);
+        favBtn.setAttribute('aria-pressed', String(added));
+        showToast(added ? t('favAdded') : t('favRemoved'), 'success');
+        if (state.favoritesOnly && !added) render();
+        return;
+      }
+
+      if (expandBtn) {
+        var card = expandBtn.closest('.snippet-card');
+        var body = card && card.querySelector('.snippet-body');
+        if (body) {
+          body.classList.toggle('expanded');
+          expandBtn.classList.toggle('expanded');
+        }
+      }
+    });
+  }
+
+  // ============================================================
+  // VOICE SEARCH (locale-aware)
+  // ============================================================
+  if (voiceBtn && ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+    var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var recognition = new SpeechRecognition();
+    recognition.interimResults = false;
+
+    voiceBtn.addEventListener('click', function () {
+      recognition.lang = currentLang() === 'ar' ? 'ar-EG' : 'en-US';
       recognition.start();
       if (voiceStatus) {
-        voiceStatus.textContent = '🎤 Listening...';
+        voiceStatus.textContent = t('listening');
         voiceStatus.className = 'voice-search-status listening';
       }
       voiceBtn.classList.add('listening');
     });
 
-    recognition.onresult = function(event) {
+    recognition.onresult = function (event) {
       var transcript = event.results[0][0].transcript;
       if (searchInput) searchInput.value = transcript;
-
-      var query = transcript.toLowerCase().trim();
-      var filtered = [];
-      for (var i = 0; i < SNIPPETS.length; i++) {
-        var s = SNIPPETS[i];
-        var text = (s.title + ' ' + s.category).toLowerCase();
-        if (text.indexOf(query) !== -1) {
-          filtered.push(s);
-        }
-      }
-      renderSnippets(filtered);
+      state.query = transcript.trim();
+      resetPaging();
+      render();
 
       if (voiceStatus) {
-        voiceStatus.textContent = '✅ Searched: "' + transcript + '"';
+        voiceStatus.textContent = t('searched')(transcript);
         voiceStatus.className = 'voice-search-status success';
-        setTimeout(function() {
+        setTimeout(function () {
           if (voiceStatus) {
             voiceStatus.textContent = '';
             voiceStatus.className = 'voice-search-status';
@@ -406,11 +472,11 @@
       voiceBtn.classList.remove('listening');
     };
 
-    recognition.onerror = function() {
+    recognition.onerror = function () {
       if (voiceStatus) {
-        voiceStatus.textContent = '❌ Error, try again';
+        voiceStatus.textContent = t('voiceError');
         voiceStatus.className = 'voice-search-status error';
-        setTimeout(function() {
+        setTimeout(function () {
           if (voiceStatus) {
             voiceStatus.textContent = '';
             voiceStatus.className = 'voice-search-status';
@@ -420,7 +486,7 @@
       voiceBtn.classList.remove('listening');
     };
 
-    recognition.onend = function() {
+    recognition.onend = function () {
       voiceBtn.classList.remove('listening');
     };
   } else if (voiceBtn) {
@@ -428,15 +494,15 @@
   }
 
   // ============================================================
-  // SHARE BUTTONS - أزرار المشاركة
+  // SHARE BUTTONS
   // ============================================================
   var shareBtns = document.querySelectorAll('.share-btn');
   var pageUrl = encodeURIComponent(window.location.href);
   var pageTitle = encodeURIComponent(document.title);
 
   for (var b = 0; b < shareBtns.length; b++) {
-    (function(btn) {
-      btn.addEventListener('click', function() {
+    (function (btn) {
+      btn.addEventListener('click', function () {
         var type = btn.getAttribute('data-share');
         var shareUrl = '';
 
@@ -460,10 +526,9 @@
             shareUrl = 'mailto:?subject=' + pageTitle + '&body=Check%20this%20out:%20' + pageUrl;
             break;
           case 'copy':
+            var doCopyLink = function () { showToast(t('linkCopied'), 'success'); };
             if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(window.location.href).then(function() {
-                alert('Link copied!');
-              });
+              navigator.clipboard.writeText(window.location.href).then(doCopyLink);
             } else {
               var ta = document.createElement('textarea');
               ta.value = window.location.href;
@@ -471,36 +536,42 @@
               ta.select();
               document.execCommand('copy');
               document.body.removeChild(ta);
-              alert('Link copied!');
+              doCopyLink();
             }
             return;
           default:
             return;
         }
 
-        if (shareUrl) {
-          window.open(shareUrl, '_blank', 'width=600,height=400');
-        }
+        if (shareUrl) window.open(shareUrl, '_blank', 'width=600,height=400');
       });
     })(shareBtns[b]);
   }
 
   // ============================================================
-  // UPDATE COPY BUTTONS ON LANGUAGE CHANGE
+  // KEYBOARD SHORTCUTS ("/" focus search, "Esc" clear)
   // ============================================================
-  function updateCopyButtons() {
-    var lang = document.documentElement.getAttribute('lang') || 'en';
-    var buttons = document.querySelectorAll('.snippet-copy .copy-text');
-    for (var i = 0; i < buttons.length; i++) {
-      var btn = buttons[i];
-      if (!btn.closest('.snippet-copy')?.classList.contains('copied')) {
-        btn.textContent = lang === 'ar' ? 'نسخ' : 'Copy';
-      }
-    }
-  }
+  document.addEventListener('keydown', function (e) {
+    var tag = document.activeElement && document.activeElement.tagName;
+    var isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
 
-  var langObserver = new MutationObserver(function() {
-    updateCopyButtons();
+    if (e.key === '/' && !isTyping) {
+      e.preventDefault();
+      if (searchInput) searchInput.focus();
+    } else if (e.key === 'Escape' && document.activeElement === searchInput) {
+      searchInput.value = '';
+      state.query = '';
+      resetPaging();
+      render();
+      searchInput.blur();
+    }
+  });
+
+  // ============================================================
+  // RE-RENDER ON LANGUAGE CHANGE (copy labels, empty state, etc.)
+  // ============================================================
+  var langObserver = new MutationObserver(function () {
+    render();
   });
   langObserver.observe(document.documentElement, {
     attributes: true,
